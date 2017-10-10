@@ -1,6 +1,6 @@
 Welcome to the storehouse wiki!
 
-# How to create an Administrator user?
+### How to create an Administrator user?
 For the security reason, it is not possible to create a system administrator account from the REST interface. The only way is to add it directly through the database.
 
 All the password in the database are encrypted. When inserting an Administrator account, you need to encrypt the password first. There is already a utility class https://github.com/jiafanzhou/storehouse/blob/master/storehouse-app/storehouse-model/src/main/java/com/storehouse/app/common/utils/PasswordUtils.java[PasswordUtils.java] that can be used to generate an encrypted password. Uncomment out the main method and change the default "12345678" to generate the MD5 password.
@@ -12,10 +12,10 @@ insert into storehouse_user (created_at, name, email, password, type) values (cu
 insert into storehouse_user_role (user_id, role) values((select id from storehouse_user where email = 'admin@domain.com'), 'EMPLOYEE');`
 insert into storehouse_user_role (user_id, role) values((select id from storehouse_user where email = 'admin@domain.com'), 'ADMIN');
 
-# Is the password encrypted in the database?
+### Is the password encrypted in the database?
 Yes, it uses the MD5 hash SHA-256 algorithm.
 
-# How many roles are there in storehouse application?
+### How many roles are there in storehouse application?
 * Customer
 * Employee
 * Admin
@@ -24,7 +24,7 @@ In order to use most of the REST endpoint, it is mandatory for each user to perf
 
 Please refer to the README.md to view a full list of the supported REST endpoints.
 
-# How to send HTTP request?
+### How to send HTTP request?
 This application does not come with the GUI to be used to send HTTP request, although it should be very easy to write one using a browser-based or desktop-based GUI client.
 
 I am a command-line junkie, so I will show you how to send HTTP request using [curl](https://github.com/curl/curl/blob/master/docs/MANUAL) command.
@@ -46,7 +46,7 @@ ejiafzh@ejiafzh-nuc:/tmp$ curl -s -H "Content-Type: application/json" -X POST -d
 
 It is important to note that the returned id is your clientId in the future to add a new Order.
 
-# How to check the clientId if I forget it?
+### How to check the clientId if I forget it?
 You need to remember your email (as a username) and password to retrieve the clientId.
 
 [source,bash]
@@ -64,7 +64,7 @@ ejiafzh@ejiafzh-nuc:/tmp$ curl -s -H "Content-Type: application/json" -X POST -d
 
 The above id 7 is the clientId for customer Jiafan Zhou.
 
-# How to change an order status, and who can perform the change?
+### How to change an order status, and who can perform the change?
 You need to find out what is the order ID that you want to change its status.
 [source,bash]
 ejiafzh@ejiafzh-nuc:/tmp$ curl -s -u admin@domain.com:12345678 http://localhost:8080/storehouse/api/orders?status=RESERVED  | json_pp
@@ -102,11 +102,11 @@ For example, if we want to change the above order ID 103 to be DELIVERED, we per
 ejiafzh@ejiafzh-nuc:/tmp$ curl -s -u admin@domain.com:12345678 -H "Content-Type: application/json" -X POST -d '{"status": "DELIVERED"}' http://localhost:8080/storehouse/api/orders/103/status
 
 
-# What does it mean if I received an "Unauthorized" response?
+### What does it mean if I received an "Unauthorized" response?
 It means you don't have the permission to invoke this REST endpoint.
 
 Make sure you have the correct log in details and have the applicable permission.
 Only Employee or Admin can perform this change.
 
-# What does it mean if I received an "HTTP 403 Forbidden" response?
+### What does it mean if I received an "HTTP 403 Forbidden" response?
 It means your role does not have the permission to perform this action.
