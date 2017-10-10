@@ -110,3 +110,15 @@ Only Employee or Admin can perform this change.
 
 ### What does it mean if I received an "HTTP 403 Forbidden" response?
 It means your role does not have the permission to perform this action.
+
+### What are the lifecycle of an Order status?
+* Order becomes RESERVED once a customer places an order with his clientId and quantity to be ordered. (This is changed automatically by the system)
+* Order becomes PENDING as soon as it is consumed from the queue and ready to be delivered. (This is changed automatically by the system)
+* Order becomes DELIVERED once the product is delivered to the front desk (This needs to be done manually by an employee by changing the order status from PENDING to DELIVERED)
+* Order becomes CANCELLED if it cancelled by a customer or employee.
+
+### Are all the order history tracked?
+Yes, all the order histories are saved in the database.
+
+[source,bash]
+storehouse=# select * from storehouse_order_orderhistory ;
