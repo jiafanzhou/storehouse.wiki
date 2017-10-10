@@ -12,12 +12,17 @@ insert into storehouse_user (created_at, name, email, password, type) values (cu
 insert into storehouse_user_role (user_id, role) values((select id from storehouse_user where email = 'admin@domain.com'), 'EMPLOYEE');`
 insert into storehouse_user_role (user_id, role) values((select id from storehouse_user where email = 'admin@domain.com'), 'ADMIN');
 
+# Is the password encrypted in the database?
+Yes, it uses the MD5 hash SHA-256 algorithm.
+
 # How many roles are there in storehouse application?
 * Customer
 * Employee
 * Admin
 
-In order to use most of the REST endpoint, it is mandatory for each user to perform Basic Authentication, with the registered email address and password
+In order to use most of the REST endpoint, it is mandatory for each user to perform Basic Authentication, with the registered email address and password. Each role has a specific permission to perform certain actions. For example, Customer does not have the permission to view all the queue content, whereas Admin and Employee does not have the permission to add an order.
+
+Please refer to the README.md to view a full list of the supported REST endpoints.
 
 # How to send HTTP request?
 This application does not come with the GUI to be used to send HTTP request, although it should be very easy to write one using a browser-based or desktop-based GUI client.
@@ -58,3 +63,50 @@ ejiafzh@ejiafzh-nuc:/tmp$ curl -s -H "Content-Type: application/json" -X POST -d
 }
 
 The above id 7 is the clientId for customer Jiafan Zhou.
+
+# How to change an order status, and who can perform the change?
+You need to find out what is the order ID that you want to change its status.
+[source,bash]
+ejiafzh@ejiafzh-nuc:/tmp$ curl -s -u admin@domain.com:12345678 http://localhost:8080/storehouse/api/orders?status=RESERVED  | json_pp
+{
+   "paging" : {
+      "totalRecords" : 2
+   },
+   "entries" : [
+      {
+         "currentStatus" : "RESERVED",
+         "customer" : {
+            "id" : 2,
+            "name" : "Mary Simpson"
+         },
+         "total" : 0,
+         "createdAt" : "2017-10-10T12:24:00Z",
+         "id" : 103
+      },
+      {
+         "id" : 102,
+         "createdAt" : "2017-10-10T12:23:57Z",
+         "total" : 0,
+         "customer" : {
+            "id" : 3,
+            "name" : "John Doe"
+         },
+         "currentStatus" : "RESERVED"
+      }
+   ]
+}
+
+For example, if we want to change the above order ID 103 to be DELIVERED, we perform the below:
+
+[source,bash]
+ejiafzh@ejiafzh-nuc:/tmp$ curl -s -u admin@domain.com:12345678 -H "Content-Type: application/json" -X POST -d '{"status": "DELIVERED"}' http://localhost:8080/storehouse/api/orders/103/status
+
+
+# What does it mean if I received an "Unauthorized" response?
+It means you don't have the permission to invoke this REST endpoint.
+
+Make sure you have the correct log in details and have the applicable permission.
+Only Employee or Admin can perform this change.
+
+# What does it mean if I received an "HTTP 403 Forbidden" response?
+It means your role does not have the permission to perform this action.
