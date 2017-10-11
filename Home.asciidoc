@@ -122,3 +122,7 @@ Yes, all the order histories are saved in the database.
 
 [source,bash]
 storehouse=# select * from storehouse_order_orderhistory ;
+
+### Are there any Javadocs for this project?
+Yes, and this is the link:
+https://github.com/jiafanzhou/storehouse/tree/master/storehouse-app/docs
